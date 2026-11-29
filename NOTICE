@@ -1,0 +1,19 @@
+UniOHOS/plugin
+Copyright (c) 2026 UniOHOS Contributors
+
+Repository harness & registry license: Apache-2.0 (LICENSES/Apache-2.0.txt)
+
+Included Independent Plugins:
+-----------------------------
+1. plugins/cb1-hdr (SPDX: GPL-2.0-or-later)
+   - Core dynamic HDR processing derived from CroqueMr/libreelec-CB1 (https://github.com/CroqueMr/libreelec-CB1,
+     commit ea305d1, CB1 1.1), retaining upstream attributions to
+     FFmpeg (LGPL-2.1-or-later), libplacebo (LGPL-2.1-or-later), Team Kodi
+     (avdvplus/xbmc, GPL-2.0-or-later), and quietvoid/dovi_tool (MIT).
+   - Detailed provenance and notices: plugins/cb1-hdr/NOTICE and
+     plugins/cb1-hdr/third_party/libreelec-cb1/PROVENANCE.md.
+
+Non-Affiliation:
+----------------
+UniOHOS is an independent, non-profit open-source community and is not affiliated
+with or endorsed by Dolby Laboratories, Huawei, OpenAtom Foundation, Xiaomi, or Arm.

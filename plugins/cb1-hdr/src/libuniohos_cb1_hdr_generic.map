@@ -1,0 +1,16 @@
+{
+  global:
+    __cfi_check;
+    dijun_cb1_*;
+    dvbridge_*;
+    cb1_*;
+    av_dovi_*;
+    av_mallocz;
+    av_free;
+    av_crc*;
+    pl_cb1_*;
+    pl_hdr_rescale;
+    pl_raw_primaries_get;
+  local:
+    *;
+};

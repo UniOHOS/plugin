@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "repository": "UniOHOS/plugin",
+  "plugins": [
+    {
+      "id": "cb1-hdr",
+      "name": "CB1 Dynamic HDR Processing Plugin",
+      "version": "0.1.0",
+      "path": "plugins/cb1-hdr",
+      "external_repo": null,
+      "license": "GPL-2.0-or-later",
+      "subcomponent_licenses": [
+        "GPL-2.0-or-later",
+        "LGPL-2.1-or-later",
+        "MIT"
+      ],
+      "isolation": "standalone-shared-library",
+      "outputs": [
+        "libuniohos_cb1_hdr.so",
+        "uniohos_cb1_hdr_cli"
+      ],
+      "sinks": [
+        "generic",
+        "xring-o1"
+      ],
+      "default_sink": "xring-o1",
+      "upstream": {
+        "name": "CroqueMr/libreelec-CB1",
+        "url": "https://github.com/CroqueMr/libreelec-CB1",
+        "revision": "ea305d1"
+      }
+    }
+  ]
+}

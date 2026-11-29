@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y clang make python3
+
+      - name: Multi-license & hygiene gate
+        run: make hygiene
+
+      - name: Build all plugins (generic + xring-o1 sinks)
+        run: make CC=clang all
+
+      - name: Run unit tests (generic + xring-o1 sinks)
+        run: make CC=clang test
+
+      - name: Run ASan+UBSan+LSan and TSan suites
+        run: make CC=clang test-sanitizers

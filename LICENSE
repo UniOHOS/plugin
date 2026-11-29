@@ -1,0 +1,30 @@
+UniOHOS Plugin Collection - Multi-License Notice (Mere Aggregation)
+===================================================================
+
+This repository (`UniOHOS/plugin`) is a multi-license collection of independent,
+separately compiled optional plugins for the UniOHOS / OpenHarmony ecosystem.
+
+1. Repository Scaffolding, Registry, and Build Harness (`Apache-2.0`)
+   ------------------------------------------------------------------
+   All top-level documentation, `registry/plugins.json`, `Makefile`, and scripts
+   under `scripts/` are licensed under the Apache License, Version 2.0
+   (SPDX-License-Identifier: Apache-2.0). Full text: `LICENSES/Apache-2.0.txt`.
+
+2. Individual Plugins (`plugins/<plugin-id>/`) - Mere Aggregation
+   --------------------------------------------------------------
+   Each subdirectory under `plugins/<plugin-id>/` is a separate, independent
+   software work that compiles into its own standalone shared object / binary
+   without static linking across plugins. Pursuant to Section 2 of the GNU
+   General Public License, version 2 ("mere aggregation of another work not
+   based on the Program with the Program on a volume of a storage or
+   distribution medium does not bring the other work under the scope of this
+   License"), each plugin is governed strictly by its own license declared in:
+     - `plugins/<plugin-id>/plugin.json`
+     - `plugins/<plugin-id>/LICENSE`
+
+   Current Plugin License Summary:
+     - `plugins/cb1-hdr/`: `GPL-2.0-or-later` (with `LGPL-2.1-or-later` ABI
+       compatibility shims under `plugins/cb1-hdr/compat/` and retained upstream
+       MIT notices; see `plugins/cb1-hdr/LICENSE` and `plugins/cb1-hdr/NOTICE`).
+
+Full canonical license texts are provided in `LICENSES/`.

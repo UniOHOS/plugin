@@ -2,8 +2,9 @@
 
 # 上游开源溯源清单（`CroqueMr/libreelec-CB1`）
 
-- **上游仓库**：https://github.com/CroqueMr/libreelec-CB1
+- **上游仓库**：https://github.com/CroqueMr/libreelec-CB1（上游后续将核心引擎拆分为独立仓库 https://github.com/CroqueMr/CB1）
 - **锁定提交**：`ea305d1`（`CB1 1.1`）
+- **上游核对说明**：已与 `CroqueMr/libreelec-CB1` `R1.4.1`（锁定 `CroqueMr/CB1` `5c8414969b`）比对，16 个核心文件中有 13 个逐字节一致，其余 3 个文件（`cb1_circuit.c`、`cb1_circuit.h`、`dvbridge_placebo.h`）仅新增未使用的版本字符串、SDR 枚举与桌面端声明，核心算法无改动。
 - **收录范围**：仅保留 `cb1-hdr` 所需的 `CB1/src/` 下 16 个 `GPL-2.0-or-later` 核心源文件，不含任何 `GPL-3.0` 测试预言机或闭源二进制。
 
 | 文件名 | SPDX 许可证 | SHA-256 前缀 | 状态 |

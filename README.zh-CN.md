@@ -1,12 +1,15 @@
 [English](README.md) | **简体中文**
 
-# UniOHOS 官方可选插件仓库（`UniOHOS/plugin`）
+# UniOHOS/plugin
 
-> **早期开发声明（`v0.1.0`）**
-> 本仓库处于早期积极演进阶段，插件清单格式、C 接口、目录结构与文档均可能发生重大调整，暂不具备稳定性。欢迎各位开发者提交 PR 新增插件或扩展芯片后端。
->
-> **多协议聚合与合规说明**
-> `UniOHOS/plugin` 采用**多协议独立插件集合（Mere Aggregation / 单纯聚合）**管理可选插件：顶层脚手架与 `registry/plugins.json` 采用 `Apache-2.0`；`plugins/<id>/` 下的每个插件均独立编译为各自独立的二进制产物、互不静态链接，严格按各插件目录内的 `LICENSE` 与 `plugin.json` 独立授权，互不传染，也不影响 `UniOHOS/core` 与设备 BSP 的 `Apache-2.0` 纯净性。公开仓不包含任何闭源二进制或受限 SDK，部分标识已做合规脱敏处理，在自有设备上部署时请结合本机配置自行核对调整。
+**UniOHOS / OpenHarmony 官方可选多协议插件集合**
+
+> **开发阶段与合规说明**：UniOHOS 处于早期迭代阶段，接口与目录结构仍可能调整。公开仓库仅存放开源代码、构建配方与文档，不托管任何闭源固件或商业预编译镜像；完整合规与非官方关联说明见 [`LEGAL.zh-CN.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.zh-CN.md)。
+
+## 许可证与运行态边界
+
+- **仓库级单纯聚合（`GPLv2 Section 2`）**：顶层脚手架、`Makefile`、`scripts/` 与 `registry/plugins.json` 采用 `Apache-2.0`；`plugins/<id>/` 下的每个插件均独立编译，源码形态遵循各插件目录自身的 `LICENSE` 与 `plugin.json`，不改变 `UniOHOS/core` 与设备 BSP 源码仓的 `Apache-2.0` 授权。
+- **运行态组合边界**：若在运行期将 `GPL-2.0-or-later` 插件（如 `cb1-hdr`）动态加载（`dlopen`）进 `Apache-2.0` 宿主进程，组合后的运行态产物须遵循 `GPL-3.0-or-later`（借助 `GPL-2.0-or-later` 的向上升级条款兼容 `Apache-2.0`）；如需保持宿主进程纯 `Apache-2.0`，请改用独立 CLI 进程外通信或不安装该可选插件。
 
 ## 插件目录总览
 
@@ -18,7 +21,7 @@
 
 ## 快速构建与验证
 
-一键执行全仓合规门禁、双模式编译（`SINK=generic` + `SINK=xring-o1`）及三模消毒器测试（`Normal` / `ASan+UBSan+LSan` / `TSan`）：
+执行合规自检、双模式编译（`SINK=generic` + `SINK=xring-o1`）及消毒器测试（`Normal` / `ASan+UBSan+LSan` / `TSan`）：
 
 ```bash
 make hygiene
@@ -27,7 +30,7 @@ make test
 make test-sanitizers
 ```
 
-仅按跨芯片通用模式构建单个插件（不耦合任何特定芯片 Sink）：
+按跨芯片通用模式单独构建插件：
 
 ```bash
 make -C plugins/cb1-hdr SINK=generic all test
@@ -36,16 +39,11 @@ make -C plugins/cb1-hdr SINK=generic all test
 ## 如何贡献新插件
 
 1. 在 `plugins/<plugin-id>/` 下创建独立目录，包含 `plugin.json`、`LICENSE`、`README.md`、`README.zh-CN.md`、`Makefile` 与宿主机可运行的 `tests/`；
-2. 在 [`registry/plugins.json`](registry/plugins.json) 登记元数据（若未来插件体积较大，也支持通过 `external_repo` 字段登记独立外链仓）；
-3. 提交前确认 `make hygiene && make all && make test` 全绿，并使用 `git commit -s` 附带 DCO 1.1 签署行。
+2. 在 [`registry/plugins.json`](registry/plugins.json) 登记元数据（较大插件可通过 `external_repo` 字段指向独立仓库）；
+3. 提交前确认 `make hygiene && make all && make test` 全绿，并使用 `git commit -s` 附带 DCO 1.1 签名。
 
-## 非官方关联与商标声明
+## 开源许可证与合规
 
-UniOHOS 是独立、非营利的开源工程社区，与华为、开放原子开源基金会、小米、Arm 及任何第三方视听标准/商业机构**均无隶属、赞助或官方背书关系**。文中涉及的产品、芯片或标准名称归各自权利人所有，仅用于硬件与协议互操作性说明（详见 [`NOTICE`](NOTICE)）。
-
-## 社区入口
-
-- 文档站：https://uniohos.github.io/docs/zh/
-- 核心组织：https://github.com/UniOHOS
-- 设备组织：https://github.com/UniOHOS-Devices
-- 讨论区：https://github.com/UniOHOS/.github/discussions
+- 完整多协议说明与上游归属见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
+- **开源合规与贡献**：仅接收纯文本源码与配置（不含任何闭源固件或编译二进制），提交须附带 DCO 1.1 签名（`git commit -s`），详见 [`LEGAL.zh-CN.md`](https://github.com/UniOHOS/.github/blob/main/LEGAL.zh-CN.md) 与 [`CONTRIBUTING.zh-CN.md`](https://github.com/UniOHOS/.github/blob/main/CONTRIBUTING.zh-CN.md)。
+- **非官方声明**：本项目为独立开源社区维护，与各芯片及终端厂商无隶属或背书关系，文中品牌名称仅用于硬件兼容说明。

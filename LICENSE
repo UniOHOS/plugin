@@ -10,17 +10,29 @@ separately compiled optional plugins for the UniOHOS / OpenHarmony ecosystem.
    under `scripts/` are licensed under the Apache License, Version 2.0
    (SPDX-License-Identifier: Apache-2.0). Full text: `LICENSES/Apache-2.0.txt`.
 
-2. Individual Plugins (`plugins/<plugin-id>/`) - Mere Aggregation
-   --------------------------------------------------------------
+2. Individual Plugins (`plugins/<plugin-id>/`) - Repository Mere Aggregation
+   -------------------------------------------------------------------------
    Each subdirectory under `plugins/<plugin-id>/` is a separate, independent
-   software work that compiles into its own standalone shared object / binary
-   without static linking across plugins. Pursuant to Section 2 of the GNU
-   General Public License, version 2 ("mere aggregation of another work not
-   based on the Program with the Program on a volume of a storage or
-   distribution medium does not bring the other work under the scope of this
-   License"), each plugin is governed strictly by its own license declared in:
+   software work that compiles into its own standalone shared object or CLI
+   binary without static linking across plugins. At the repository and
+   distribution level, pursuant to Section 2 of the GNU General Public License,
+   version 2 ("mere aggregation of another work not based on the Program with
+   the Program on a volume of a storage or distribution medium does not bring
+   the other work under the scope of this License"), each plugin is governed by
+   its own license declared in:
      - `plugins/<plugin-id>/plugin.json`
      - `plugins/<plugin-id>/LICENSE`
+
+   Runtime Combination Notice:
+   Mere aggregation applies to storage and repository co-location, not to
+   loading a GPL library into the same address space as a host binary at
+   runtime. When a `GPL-2.0-or-later` plugin (such as `plugins/cb1-hdr`) is
+   dynamically loaded into an `Apache-2.0` host process, the combined runtime
+   work must be distributed and used under `GPL-3.0-or-later` (via the
+   "or later" clause of `GPL-2.0-or-later`, which is compatible with
+   `Apache-2.0`). Deployments that require the host process to remain strictly
+   `Apache-2.0` should invoke the standalone CLI binary over out-of-process IPC
+   or omit the optional plugin.
 
    Current Plugin License Summary:
      - `plugins/cb1-hdr/`: `GPL-2.0-or-later` (with `LGPL-2.1-or-later` ABI

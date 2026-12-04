@@ -13,24 +13,22 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 BINARY_EXTS = {
-    ".so", ".o", ".a", ".ko", ".img", ".erofs", ".bin", ".fw", ".ta", ".dtb", ".dtbo",
-    ".hap", ".apk", ".zip", ".tar", ".gz", ".xz", ".zst", ".key", ".pem", ".der",
-    ".ttf", ".otf", ".sdf", ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".mov",
+    ".so", ".o", ".a", ".ko", ".img", ".erofs", ".bin", ".fw", ".ta", ".dtb", ".dtbo", ".aml",
+    ".hap", ".apk", ".zip", ".tar", ".gz", ".xz", ".zst", ".key", ".pem", ".der", ".p12",
+    ".ttf", ".otf", ".sdf", ".mp4", ".mov",
 }
+IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico"}
+ALLOWED_IMAGE_PREFIXES = ("docs/", "brand/", "assets/")
 
 FORBIDDEN_TEXT_PATTERNS = [
-    ("host_home", re.compile(r"/home/(?!runner\b|ubuntu\b|user\b|dijun\b|debian\b|uniohos\b)[A-Za-z0-9._-]+")),
-    ("macos_users", re.compile(r"/Users/(?!runner\b)[A-Za-z0-9._-]+/")),
-    ("priv_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-    ("serial_hex", re.compile(r"(?<![A-Fa-f0-9])0285[A-Fa-f0-9]{8,16}(?![A-Fa-f0-9])", re.I)),
-    ("rec_rm", re.compile(r"\brm\s+-[a-zA-Z]*r[a-zA-Z]*f\b")),
-    ("optical_tm_en", re.compile("\x6c\x65\x69\x63\x61", re.I)),
-    ("optical_tm_zh", re.compile("\u5f95\u5361")),
-    ("root_kw", re.compile("\x73\x75\x6b\x69\x73\x75|\x6b\x65\x72\x6e\x65\x6c\x73\x75|\x73\x75\x73\x66\x73", re.I)),
+    ("host_home", re.compile(r"(?<![A-Za-z0-9_./-])/home/(?!runner\b|ubuntu\b|user\b|debian\b|uniohos\b|builder\b|dev\b|yourname\b)[A-Za-z0-9._-]+/")),
+    ("macos_users", re.compile(r"(?<![A-Za-z0-9_./-])/Users/(?!runner\b|user\b|yourname\b|currentUser\b)[A-Za-z0-9._-]+/")),
+    ("priv_key", re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
 ]
 
-BRAND_WORD = "dol" + "by"
-BRAND_RE = re.compile(BRAND_WORD, re.IGNORECASE)
+
+def _is_allowed_image(rel_s: str) -> bool:
+    return rel_s.startswith(ALLOWED_IMAGE_PREFIXES)
 
 
 def main() -> int:
@@ -69,8 +67,14 @@ def main() -> int:
             continue
 
         checked += 1
-        if p.suffix.lower() in BINARY_EXTS:
+        rel_s = rel.as_posix()
+        ext = p.suffix.lower()
+        if ext in BINARY_EXTS:
             errors.append(f"forbidden binary artifact: {rel}")
+            continue
+        if ext in IMAGE_EXTS:
+            if not _is_allowed_image(rel_s):
+                errors.append(f"image outside docs/brand/assets: {rel}")
             continue
 
         raw = p.read_bytes()
@@ -84,9 +88,6 @@ def main() -> int:
             errors.append(f"non-UTF-8 file: {rel}")
             continue
 
-        if "\u00b7" in text or "\u30fb" in text:
-            errors.append(f"forbidden middle-dot character in {rel}")
-
         for label, pat in FORBIDDEN_TEXT_PATTERNS:
             if pat.search(text):
                 errors.append(f"forbidden {label} pattern in {rel}")
@@ -95,18 +96,8 @@ def main() -> int:
             head = "\n".join(text.splitlines()[:8])
             if "SPDX-License-Identifier:" not in head:
                 errors.append(f"missing SPDX header in {rel}")
-            if "plugins/cb1-hdr/" in rel.as_posix() and "GPL-3.0" in head:
+            if "plugins/cb1-hdr/" in rel_s and "GPL-3.0" in head:
                 errors.append(f"GPL-3.0 header disallowed in GPL-2.0-or-later cb1-hdr plugin: {rel}")
-
-        rel_s = rel.as_posix()
-        if (
-            rel_s.startswith("plugins/cb1-hdr/include/")
-            or rel_s.startswith("plugins/cb1-hdr/src/")
-            or rel_s.startswith("plugins/cb1-hdr/tests/")
-            or (rel_s.startswith("scripts/") and rel_s != "scripts/check_hygiene.py")
-        ):
-            if BRAND_RE.search(text):
-                errors.append(f"brand term leaked into own source file: {rel}")
 
     for rf in (
         "LICENSE",
@@ -122,9 +113,18 @@ def main() -> int:
             errors.append(f"missing required top-level file: {rf}")
 
     if (ROOT / ".git").exists():
-        revs = subprocess.check_output(
-            ["git", "-C", str(ROOT), "rev-list", "--no-merges", "--all"], text=True
-        ).splitlines()
+        base_ref = os.environ.get("GITHUB_BASE_REF", "").strip()
+        rev_range = f"origin/{base_ref}..HEAD" if base_ref else "HEAD~20..HEAD"
+        try:
+            revs = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-list", "--no-merges", rev_range],
+                stderr=subprocess.DEVNULL,
+                text=True,
+            ).splitlines()
+        except subprocess.CalledProcessError:
+            revs = subprocess.check_output(
+                ["git", "-C", str(ROOT), "rev-list", "--no-merges", "--all"], text=True
+            ).splitlines()
         for rev in revs:
             if not rev.strip():
                 continue

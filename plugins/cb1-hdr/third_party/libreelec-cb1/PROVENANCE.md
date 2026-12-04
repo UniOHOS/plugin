@@ -2,8 +2,9 @@
 
 # Upstream Provenance (`CroqueMr/libreelec-CB1`)
 
-- **Upstream Repository**: https://github.com/CroqueMr/libreelec-CB1
+- **Upstream Repository**: https://github.com/CroqueMr/libreelec-CB1 (upstream subsequently split the core engine into https://github.com/CroqueMr/CB1)
 - **Pinned Revision**: `ea305d1` (`CB1 1.1`)
+- **Upstream Audit Note**: Checked against `CroqueMr/libreelec-CB1` `R1.4.1` (pinned `CroqueMr/CB1` `5c8414969b`); 13 of 16 core files remain byte-for-byte identical, and the remaining 3 files (`cb1_circuit.c`, `cb1_circuit.h`, `dvbridge_placebo.h`) add only unused version labels, SDR enum entries, and desktop declarations.
 - **Scope**: Exact 16 `GPL-2.0-or-later` core files from `CB1/src/` required by `cb1-hdr`. Zero `GPL-3.0` test oracles or proprietary blobs are included.
 
 | File | SPDX License | SHA-256 Prefix | Status |
